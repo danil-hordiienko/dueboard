@@ -1,70 +1,65 @@
-const dublinCalendar = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Dublin',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-const calendarDay = 86_400_000
+const calendar_day = 86400000
 
 export function todayKey(clock = new Date()) {
-  const pieces = Object.fromEntries(
-    dublinCalendar.formatToParts(clock).map((piece) => [piece.type, piece.value]),
-  )
-  return `${pieces.year}-${pieces.month}-${pieces.day}`
+  return clock.toLocaleDateString('en-CA', { timeZone: 'Europe/Dublin' })
 }
 
-export function daysUntil(deadlineDate, reference = todayKey()) {
+export function daysUntil(deadline_date, reference = todayKey()) {
   return Math.round(
-    (Date.parse(`${deadlineDate}T00:00:00Z`) - Date.parse(`${reference}T00:00:00Z`)) / calendarDay,
+    (Date.parse(deadline_date + 'T00:00:00Z') - Date.parse(reference + 'T00:00:00Z')) /
+      calendar_day,
   )
 }
 
-export function dayAfter(reference, offset) {
-  return new Date(Date.parse(`${reference}T00:00:00Z`) + offset * calendarDay)
+export function dayAfter(reference, days) {
+  return new Date(Date.parse(reference + 'T00:00:00Z') + days * calendar_day)
     .toISOString()
     .slice(0, 10)
 }
 
 export function formatDate(value, options = {}) {
-  return new Intl.DateTimeFormat('en-IE', {
+  return new Date(value + 'T12:00:00Z').toLocaleDateString('en-IE', {
     day: 'numeric',
     month: 'short',
     ...options,
     timeZone: 'UTC',
-  }).format(new Date(`${value}T12:00:00Z`))
+  })
 }
 
 export function planningSignal(entry, reference = todayKey()) {
-  const remainingDays = daysUntil(entry.deadlineDate, reference)
-  const dailyHours = entry.plannedHours / Math.max(remainingDays + 1, 1)
+  const remaining_days = daysUntil(entry.deadlineDate, reference)
+  const daily_hours = entry.plannedHours / Math.max(remaining_days + 1, 1)
   if (entry.stage === 'finished')
     return { label: 'Completed', tone: 'quiet', dailyHours: 0, order: 0 }
-  if (remainingDays < 0) return { label: 'Overdue', tone: 'urgent', dailyHours, order: 4 }
-  if (remainingDays === 0) return { label: 'Due today', tone: 'urgent', dailyHours, order: 3 }
-  if (dailyHours > 2) return { label: 'High workload', tone: 'urgent', dailyHours, order: 2 }
+  if (remaining_days < 0)
+    return { label: 'Overdue', tone: 'urgent', dailyHours: daily_hours, order: 4 }
+  if (remaining_days === 0)
+    return { label: 'Due today', tone: 'urgent', dailyHours: daily_hours, order: 3 }
+  if (daily_hours > 2)
+    return { label: 'High workload', tone: 'urgent', dailyHours: daily_hours, order: 2 }
   return {
-    label: remainingDays <= 7 ? 'Due soon' : 'On track',
-    tone: remainingDays <= 7 ? 'accent' : 'quiet',
-    dailyHours,
+    label: remaining_days <= 7 ? 'Due soon' : 'On track',
+    tone: remaining_days <= 7 ? 'accent' : 'quiet',
+    dailyHours: daily_hours,
     order: 1,
   }
 }
 
 export function compareFocus(first, second, reference = todayKey()) {
-  const a = planningSignal(first, reference)
-  const b = planningSignal(second, reference)
+  const first_priority = planningSignal(first, reference)
+  const second_priority = planningSignal(second, reference)
   return (
-    b.order - a.order ||
-    b.dailyHours - a.dailyHours ||
+    second_priority.order - first_priority.order ||
+    second_priority.dailyHours - first_priority.dailyHours ||
     first.deadlineDate.localeCompare(second.deadlineDate) ||
     first.taskName.localeCompare(second.taskName)
   )
 }
 
 export function dueDescription(value, reference = todayKey()) {
-  const difference = daysUntil(value, reference)
-  if (difference < 0) return `${Math.abs(difference)} ${difference === -1 ? 'day' : 'days'} overdue`
-  if (difference === 0) return 'Due today'
-  if (difference === 1) return 'Due tomorrow'
-  return `Due in ${difference} days`
+  const days = daysUntil(value, reference)
+  if (days < 0) return Math.abs(days) + (days === -1 ? ' day overdue' : ' days overdue')
+  if (days === 0) return 'Due today'
+  if (days === 1) return 'Due tomorrow'
+  return 'Due in ' + days + ' days'
 }

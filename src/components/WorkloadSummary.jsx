@@ -1,18 +1,17 @@
 import { dayAfter, formatDate } from '../../shared/planning.js'
 
 export default function WorkloadSummary({ entries, reference }) {
-  const week = Array.from({ length: 7 }, (_, offset) => {
-    const calendarDate = dayAfter(reference, offset)
-    const due = entries.filter(
-      (entry) => entry.stage !== 'finished' && entry.deadlineDate === calendarDate,
-    )
-    return {
-      calendarDate,
-      hours: due.reduce((total, entry) => total + entry.plannedHours, 0),
-      count: due.length,
-    }
-  })
+  const week = []
+  for (let day = 0; day < 7; day++) {
+    const calendar_date = dayAfter(reference, day)
+    let hours = 0
+    for (const entry of entries)
+      if (entry.stage !== 'finished' && entry.deadlineDate === calendar_date)
+        hours += entry.plannedHours
+    week.push({ calendar_date, hours })
+  }
   const largest = Math.max(1, ...week.map((day) => day.hours))
+
   return (
     <aside className="workload-panel" aria-labelledby="week-heading">
       <div className="section-heading">
@@ -21,24 +20,22 @@ export default function WorkloadSummary({ entries, reference }) {
       </div>
       <ol className="week-chart">
         {week.map((day, index) => (
-          <li key={day.calendarDate}>
+          <li key={day.calendar_date}>
             <div className="week-label">
               <span>
                 {index === 0
                   ? 'Today'
-                  : formatDate(day.calendarDate, { weekday: 'short' }).split(',')[0]}
+                  : new Date(day.calendar_date + 'T12:00:00Z').toLocaleDateString('en-IE', {
+                      weekday: 'short',
+                      timeZone: 'UTC',
+                    })}
               </span>
-              <span>{formatDate(day.calendarDate)}</span>
+              <span>{formatDate(day.calendar_date)}</span>
             </div>
             <div className="bar-track" aria-hidden="true">
-              <span style={{ width: `${(day.hours / largest) * 100}%` }} />
+              <span style={{ width: (day.hours / largest) * 100 + '%' }} />
             </div>
-            <span
-              className="bar-value"
-              aria-label={`${day.hours} hours across ${day.count} deadlines`}
-            >
-              {day.hours}h
-            </span>
+            <span className="bar-value">{day.hours}h</span>
           </li>
         ))}
       </ol>

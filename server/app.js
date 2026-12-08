@@ -16,7 +16,7 @@ function requireEntryId(req, res, next) {
 function parseEntry(req, res, next) {
   const result = validateAssessment(req.body)
   if (Object.keys(result.fields).length)
-    return res.status(400).json({ error: 'Check the highlighted fields.', fields: result.fields })
+    return res.status(400).json({ error: 'Please check the coursework details.', fields: result.fields })
   res.locals.assessment = result.value
   next()
 }

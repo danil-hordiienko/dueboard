@@ -28,7 +28,7 @@ During development the browser opens port 5173. Vite forwards paths beginning /a
 
 ## State and navigation
 
-Each page loads the data it needs using useEffect. useState stores the results and any loading or error message. The effect cancels its request when the page closes. There is no custom hook or shared React context.
+Each page loads the data it needs using useEffect. useState stores the results and any loading or error message. The effect cancels its request when the page closes.
 
 The form keeps each input in a separate state variable. On submit it prevents a browser reload, builds an object and sends POST for a new record or PUT for an existing record. A successful response returns to the list, which fetches the latest records.
 
@@ -57,4 +57,6 @@ The reference date is calculated when a page renders. There are no background re
 
 ## Verification
 
-The existing Node tests use a separate temporary MongoDB process. They do not prove that a particular Atlas account is configured. The simplified version is checked through development runtime and browser flows; no production build was run during this simplification.
+The 12 Node tests cover the API, stored documents, invalid inputs and priority calculations. They use a separate temporary MongoDB database.
+
+The application was also checked with the Dueboard Atlas cluster on 10 December 2026. A record was added and edited through the browser, remained after restarting the application, and was removed through the API. The changes were checked directly in Atlas. Installation from a fresh clone passed with the committed lockfile. No production build was run.

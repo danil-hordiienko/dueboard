@@ -1,8 +1,6 @@
 # Verification results
 
-Date: 8 December 2026.
-
-The project has been simplified. Earlier production-build results describe the original version and must not be used as evidence for the edited code.
+Date: 10 December 2026.
 
 ## Observed checks
 
@@ -12,12 +10,24 @@ The project has been simplified. Earlier production-build results describe the o
 - Browser checks passed for form creation, editing, search, completion filtering, cancelled and confirmed deletion, and failed saves retaining input.
 - Desktop, phone and landscape layouts were checked with no horizontal overflow or browser runtime errors.
 - Parsed 27 authored source and configuration files: zero code comments.
-- Production compilation was not run during simplification.
+- A fresh clone from GitHub installed successfully with pnpm install --frozen-lockfile --ignore-scripts.
+- No production build was run.
 
-## Still required before submission
+## Atlas check
 
-- Connect and verify a real MongoDB Atlas cluster belonging to the intended account.
-- Publish the dedicated GitHub repository and actual Wiki.
-- Complete the teacher demonstration using the Atlas collection.
+- The normal application startup connects to the free Dueboard cluster on MongoDB Atlas.
+- Database: dueboard. Collection: assessmententries.
+- The database user has readWrite access to dueboard, and the current computer's IP address is allowed.
+- A temporary record was created through the browser and found in Atlas.
+- Its remaining hours were edited through the browser and checked in the same Atlas document.
+- The record remained available after stopping and restarting the application.
+- DELETE returned 204 and the document was absent from Atlas afterwards.
+- The three labelled Demo examples from the earlier local preview were copied into Atlas.
+- The connection string is stored only in the ignored local .env file.
 
-The local preview uses the database dueboard_browser_verification. It is an isolated demonstration database, not an Atlas account.
+## Publication
+
+- Code: https://github.com/danil-hordiienko/dueboard
+- Wiki: https://github.com/danil-hordiienko/dueboard/wiki
+- The public Wiki contains Home, User Guide and Architecture pages.
+- Moodle submission has not been made.

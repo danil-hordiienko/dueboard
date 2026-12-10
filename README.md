@@ -1,6 +1,6 @@
 # Dueboard
 
-A coursework planner using MongoDB Atlas, Express, React and Node.js.
+A simple coursework planner built with MongoDB Atlas, Express, React and Node.js. It keeps deadlines, remaining hours and progress together, so it is easier to see what needs attention.
 
 ## What it does
 
@@ -39,15 +39,15 @@ Open http://127.0.0.1:5173. The Express API runs on port 4000. Vite forwards /ap
 9. server/start.js connects to Atlas and starts port 4000.
 10. shared/planning.js calculates dates, workload and priority.
 
-Each page has its own ordinary useState and useEffect calls. There is no custom hook, shared React context or custom confirmation dialog. Deletion uses the browser's standard confirmation window.
+useState stores the form values and loaded records. useEffect loads records when a page opens. The browser asks for confirmation before deleting an entry.
 
 ## Data flow
 
 React form -> Axios -> Express route -> validation -> Mongoose -> MongoDB Atlas.
 
-Express replies with JSON. React uses that response to display the saved data. Editing uses PUT. Deleting uses DELETE and removes the returned record's ID from the displayed list after a successful response.
+Express replies with JSON. React uses the response to display the saved data. Editing uses PUT. Deleting uses DELETE, then removes the entry from the displayed list after the server confirms success.
 
-The saved field names remain taskName, moduleName, deadlineDate, plannedHours, stage and details. Existing documents use the same structure.
+Each coursework document contains taskName, moduleName, deadlineDate, plannedHours, stage and details.
 
 ## Documentation and submission
 

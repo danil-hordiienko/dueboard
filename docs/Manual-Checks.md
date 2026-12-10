@@ -1,19 +1,18 @@
 # Manual checks
 
-Perform these checks against the configured MongoDB Atlas database before submission. Record the date, environment and result in your own development records.
+Use your MongoDB Atlas connection before submission. A local preview database does not count as Atlas verification.
 
-1. Install from the lockfile and run pnpm test and pnpm build.
-2. Start the production version using pnpm start and open http://127.0.0.1:4000.
-3. Add a temporary entry and verify its document in the Atlas assessmententries collection.
-4. Refresh the browser and restart the API. Confirm the record remains.
-5. Change its name, remaining hours and progress. Confirm both the UI and Atlas reflect the change.
-6. Search by module and coursework names; check filters and all sort options.
-7. Test date boundaries: overdue, today, tomorrow and beyond the seven-day period.
-8. Complete an entry and verify active counts and workload decrease. Find it with the Completed filter.
-9. Cancel a deletion, then confirm one. Refresh and verify the record is gone in both the UI and Atlas.
-10. Submit blank fields, an invalid date and invalid hours. Check the summary, inline messages and preserved values.
-11. Stop the API during an attempted save and delete. Verify errors, preserved input and retry behaviour after restart.
-12. Check a narrow phone layout, landscape layout and desktop. Navigate forms and the confirmation dialog with the keyboard, including Escape to cancel deletion.
-13. Open and refresh each client route directly in the production version.
-14. Check browser console errors and ensure database credentials are absent from client files and responses.
-15. Remove only the temporary records created for these checks.
+1. Set MONGODB_URI in .env to the connection string supplied by your Atlas cluster.
+2. Start pnpm dev and open http://127.0.0.1:5173. The API must listen on port 4000.
+3. Add a clearly named demonstration entry.
+4. In Atlas, open the dueboard database and assessmententries collection. Find the document and its _id.
+5. Refresh the browser and restart the API. Confirm the document remains.
+6. Edit the title, remaining hours and progress. Check the same document in Atlas.
+7. Search by name and module. Check progress filters and sorting.
+8. Mark the entry Completed and verify it is excluded from active workload.
+9. Cancel deletion in the browser confirmation, then confirm it. Check the document disappears from Atlas.
+10. Check a blank form, invalid year/date, negative hours and whitespace-only names are rejected.
+11. Confirm a failed request leaves the form values or existing record available for retry.
+12. Check narrow phone and desktop layouts.
+
+Use only your own demonstration documents when checking deletion. Do not put an Atlas password or connection string in screenshots, GitHub Issues or the Wiki.

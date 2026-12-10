@@ -1,40 +1,23 @@
 # Verification results
 
-Date: 4 December 2026.
+Date: 8 December 2026.
 
-## Environment
+The project has been simplified. Earlier production-build results describe the original version and must not be used as evidence for the edited code.
 
-Windows, Node.js 24.22.3, pnpm 11.25.0, Vite 8.4.1 and a temporary MongoDB 8.0.16 process. These checks used an isolated verification database, not MongoDB Atlas. Sample records were labelled as samples and stored only in that temporary database.
+## Observed checks
 
-## Build and automated checks
+- Existing Node tests: 12 passed, 0 failed.
+- The tests use temporary MongoDB 8.0.16 and do not connect to Atlas.
+- Tests cover actual database CRUD, data retained across API and connection restarts, invalid inputs, date calculations and priority order.
+- Browser checks passed for form creation, editing, search, completion filtering, cancelled and confirmed deletion, and failed saves retaining input.
+- Desktop, phone and landscape layouts were checked with no horizontal overflow or browser runtime errors.
+- Parsed 27 authored source and configuration files: zero code comments.
+- Production compilation was not run during simplification.
 
-- Lockfile installation completed successfully.
-- pnpm test: 12 passed, 0 failed.
-- pnpm build: completed successfully.
-- Server JavaScript syntax checks passed.
-- Missing Atlas configuration produces an explicit startup error.
-- Source inspection found no code comments.
+## Still required before submission
 
-## Browser checks
+- Connect and verify a real MongoDB Atlas cluster belonging to the intended account.
+- Publish the dedicated GitHub repository and actual Wiki.
+- Complete the teacher demonstration using the Atlas collection.
 
-- Added coursework through the form and viewed the saved record.
-- Submitted an empty form and observed linked validation errors.
-- Entered a calendar date, saved it and reopened it correctly.
-- Searched coursework by module name.
-- Edited remaining hours and progress, then found the record through the Completed filter.
-- Cancelled deletion with Escape and confirmed the record remained.
-- Confirmed deletion and observed the record disappear.
-- Checked that the corrected confirmation dialog returns keyboard focus to its trigger after cancellation.
-- Verified the priority label for nine hours of work due two days later.
-- Checked the seven-day count and workload chart against the sample records.
-- Inspected the overview at 375px and checked the editor at the same width, with no horizontal overflow.
-- Checked an 812px landscape viewport.
-- Opened the built application on port 4000 and refreshed a direct edit URL successfully.
-- No browser errors or warnings were reported during the final production-page checks.
-
-## Pending checks
-
-- Configure the actual MongoDB Atlas account, database user and network access.
-- Repeat the manual persistence and CRUD checks against Atlas.
-- Publish the dedicated GitHub repository and actual GitHub Wiki pages.
-- Confirm the Moodle submission link and any subsequent lecturer updates.
+The local preview uses the database dueboard_browser_verification. It is an isolated demonstration database, not an Atlas account.

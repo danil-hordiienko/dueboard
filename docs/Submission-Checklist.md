@@ -20,7 +20,7 @@
 
 - Configure MongoDB Atlas and complete docs/Manual-Checks.md against it.
 - Verify clean installation, tests, production build and startup.
-- Confirm the server runs on port 4000.
+- Confirm the server runs on port 4000 and the development browser opens port 5173.
 - Check the final code and documentation are present on GitHub.
 - Submit the GitHub repository link using the Moodle submission facility provided by the lecturer.
 - The recorded deadline is 11 December 2026 at 16:00. Check Moodle for subsequent changes.

@@ -1,47 +1,60 @@
 # Architecture
 
-## Data flow
+## Main parts
 
-React form → axios HTTP request → Express route → validation → Mongoose model → MongoDB Atlas → JSON response → React state.
+React displays the pages. Vite runs the development client. Axios sends HTTP requests. Express receives them on port 4000. Mongoose reads and writes documents in MongoDB Atlas.
 
-The React client is initialised with Vite. BrowserRouter maps /overview, /deadlines, /new-deadline, /deadlines/:entryId/revise and /guide to page components. Shared layout and collection state persist between page changes.
+During development the browser opens port 5173. Vite forwards paths beginning /api to the Express API on port 4000. The browser never receives the Atlas password.
 
-During development Vite proxies /api to the loopback Express server on port 4000. The production build is served directly by Express on the same port. The client never receives database credentials.
+## Files
+
+| File | Job |
+| --- | --- |
+| src/main.jsx | Start React and BrowserRouter |
+| src/App.jsx | Shared layout and page routes |
+| src/pages/Overview.jsx | Load records and show summary totals |
+| src/pages/DeadlineBoard.jsx | Load, search, filter, sort and delete records |
+| src/pages/DeadlineEditor.jsx | Fetch a record for editing |
+| src/components/AssessmentForm.jsx | Form state and POST/PUT requests |
+| src/components/AssessmentCard.jsx | Display one document |
+| src/components/WorkloadSummary.jsx | Seven-day hours chart |
+| src/assessmentApi.js | Axios address, timeout and request messages |
+| server/app.js | Express routes and request validation |
+| server/AssessmentEntry.js | Mongoose schema and model |
+| server/config.js | Atlas configuration and port 4000 |
+| server/start.js | Connect to MongoDB and open the server |
+| shared/assessment.js | Allowed values and input checks |
+| shared/planning.js | Date and priority calculations |
+
+## State and navigation
+
+Each page loads the data it needs using useEffect. useState stores the results and any loading or error message. The effect cancels its request when the page closes. There is no custom hook or shared React context.
+
+The form keeps each input in a separate state variable. On submit it prevents a browser reload, builds an object and sends POST for a new record or PUT for an existing record. A successful response returns to the list, which fetches the latest records.
+
+Delete first opens window.confirm. Cancelling sends no request. A successful DELETE removes the entry from the list's local state. A failed request retains the record and displays a message.
 
 ## API
 
-| Method | Path                      | Successful result                               |
-| ------ | ------------------------- | ----------------------------------------------- |
-| GET    | /api/readiness            | 200 with ready status when MongoDB is connected |
-| GET    | /api/assessments          | 200 with an array of coursework documents       |
-| POST   | /api/assessments          | 201 with the saved document                     |
-| GET    | /api/assessments/:entryId | 200 with one document                           |
-| PUT    | /api/assessments/:entryId | 200 with the replaced editable fields           |
-| DELETE | /api/assessments/:entryId | 204 with no body                                |
+| Method | Path | Successful result |
+| --- | --- | --- |
+| GET | /api/readiness | Connected status |
+| GET | /api/assessments | Coursework array |
+| POST | /api/assessments | Saved document, status 201 |
+| GET | /api/assessments/:entryId | One document |
+| PUT | /api/assessments/:entryId | Updated document |
+| DELETE | /api/assessments/:entryId | Status 204, no body |
 
-Invalid input returns 400, an unknown record returns 404, an oversized request returns 413, an unsupported request content type returns 415, and unavailable database operations return 503. Requests with an unapproved browser origin return 403. The application binds to loopback and does not provide account authentication.
+MongoDB stores the documents in dueboard.assessmententries. The schema contains taskName, moduleName, deadlineDate, plannedHours, stage and details, plus MongoDB's _id and Mongoose timestamps.
 
-## Document fields
+The browser uses built-in input validation. The API independently checks allowed fields and values, then the Mongoose schema validates the document. Requests with unknown IDs or unavailable database connections receive JSON errors.
 
-| Field                | Type and purpose                                     |
-| -------------------- | ---------------------------------------------------- |
-| taskName             | Required text, up to 120 characters                  |
-| moduleName           | Required text, up to 80 characters                   |
-| deadlineDate         | Valid YYYY-MM-DD calendar date between 2000 and 2100 |
-| plannedHours         | Remaining hours, 0.5–500 in half-hour steps          |
-| stage                | not-started, working or finished                     |
-| details              | Optional text up to 1,000 characters                 |
-| _id                  | MongoDB document identifier                          |
-| createdAt, updatedAt | Mongoose timestamps                                  |
+## Extra feature
 
-The same editable-field validation runs in the browser and the API. Server code selects allowed properties explicitly. Mongoose also validates stored types, ranges and status values. Calendar arithmetic operates on date-only values to avoid daylight saving errors.
+Priority starts with overdue work, then work due today, high workload, and other upcoming work. Daily workload is remaining hours divided by days left including today. Completed work is excluded from active totals. The seven-day chart adds the hours due on each date.
 
-## Components and state
-
-StudyNavigation provides client navigation. PageHeading supplies consistent page introductions. AssessmentForm manages editable values, validation and pending saves. AssessmentCard presents a record. WorkloadSummary displays actual saved workload. DeleteConfirmation provides a modal confirmation and error recovery. CollectionState handles loading, failure and empty results.
-
-useAssessmentBook loads the collection with axios, cancels obsolete collection requests, updates state after successful writes and refreshes the saved list. Individual edit pages fetch their document separately, supporting direct links and browser refreshes. The current Dublin date updates periodically and when the window regains focus.
+The reference date is calculated when a page renders. There are no background reminders or midnight timers.
 
 ## Verification
 
-The Node test runner starts a temporary MongoDB process for isolated API tests. This uses the same Express application and Mongoose model as normal startup, without requiring an Atlas account. Normal startup separately requires explicit Atlas configuration. Passing local tests does not establish that a particular Atlas account or network is correctly configured.
+The existing Node tests use a separate temporary MongoDB process. They do not prove that a particular Atlas account is configured. The simplified version is checked through development runtime and browser flows; no production build was run during this simplification.

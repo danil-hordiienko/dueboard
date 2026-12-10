@@ -1,5 +1,20 @@
 # User Guide
 
+## Start the application
+
+Install Node.js 22.12 or newer and pnpm 11.25.0. Download or clone the [Dueboard repository](https://github.com/danil-hordiienko/dueboard), open a terminal in its root folder, then run:
+
+```powershell
+pnpm install --frozen-lockfile
+Copy-Item .env.example .env
+```
+
+Copy .env.example only on the first setup. Open .env, set MONGODB_URI to your Atlas connection string and keep MONGODB_DATABASE=dueboard. Use the database user credentials, not the password for signing into the Atlas website. Keep .env private.
+
+Allow the computer's current public IP address in Atlas before connecting. A different network, including a college lab, can need another IP access entry. Follow the [Atlas setup instructions](https://github.com/danil-hordiienko/dueboard/blob/main/docs/Atlas-Setup.md).
+
+Run pnpm dev, wait for the API startup message, then open http://127.0.0.1:5173. Express runs on port 4000. Stop both processes with Ctrl+C. To use two terminals, run pnpm server in one and pnpm client in the other.
+
 ## Overview
 
 The overview shows open deadlines, coursework due in the next seven calendar days, hours due in that period and overdue coursework. Dates use Europe/Dublin. Completed coursework is excluded from active totals.
@@ -13,11 +28,11 @@ The overview shows open deadlines, coursework due in the next seven calendar day
 5. Choose Not started, In progress or Completed.
 6. Optionally add notes, then choose Save deadline.
 
-Required values are checked before saving and again by the server. Incorrect values receive messages near their fields. Failed saves retain the form values. After a timeout, check the list before trying to create the same entry again.
+Required values are checked before saving and again by the server. The browser checks required inputs. A server rejection is displayed above the form. Failed saves retain the form values. After a timeout, check the list before trying to create the same entry again.
 
 ## Find and organise
 
-Open All deadlines. Search by coursework or module name. Select a progress filter, including Completed or Overdue. Sort by Priority, Deadline date or Remaining hours. Clear filters if no entries match.
+Open All deadlines. Search by coursework or module name. Select a progress filter, including Completed or Overdue. Sort by Priority, Deadline date or Remaining hours. Try another search or progress filter if no entries match.
 
 ## Edit and complete
 
@@ -25,7 +40,7 @@ Choose Edit on an entry, change its details and save. Update remaining hours as 
 
 ## Delete
 
-Choose Delete on the required entry. Read the confirmation. Keep deadline cancels; Delete deadline removes it permanently. A failed deletion leaves the entry available and shows an error.
+Choose Delete on the required entry. Read the confirmation. Cancel keeps the entry; confirming in the browser window removes it permanently. A failed deletion leaves the entry available and shows an error.
 
 ## How priority works
 
